@@ -1,0 +1,9 @@
+# Compiled binaries & object files
+*.exe
+*.o
+*.obj
+*.out
+
+# Ninja build files
+.ninja_deps
+.ninja_log
