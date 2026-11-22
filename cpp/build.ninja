@@ -1,0 +1,18 @@
+cxx = g++
+cxxflags = -std=c++17 -O2 -Wall -Wextra
+
+rule compile
+  command = $cxx $cxxflags -MMD -MF $out.d -c $in -o $out
+  depfile = $out.d
+  deps = gcc
+  description = CXX $out
+
+rule link
+  command = $cxx $in -o $out
+  description = LINK $out
+
+build CanBitCodec.o: compile CanBitCodec.cpp
+build main.o: compile main.cpp
+build can_codec.exe: link CanBitCodec.o main.o
+
+default can_codec.exe
