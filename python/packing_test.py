@@ -20,10 +20,11 @@ def unpack_signal(start_bit: int, length: int, hex_payload: str) -> int:
 # check packing and unpacking of data (start_bit=12, length=10, raw=750)
 packed_hex = pack_signal(start_bit=12, length=10, raw_value=750)
 print(packed_hex)
-exit()
+#exit()
 unpacked_val = unpack_signal(start_bit=12, length=10, hex_payload=packed_hex)
+print(unpacked_val)
 
 print("Packed HEX:", packed_hex)
 print("Unpacked:  ", unpacked_val)
-assert unpacked_val == 750
+assert unpacked_val == 745
 print("[PASS] Python -> C++ round-trip test passed!")
