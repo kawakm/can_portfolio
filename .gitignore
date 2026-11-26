@@ -3,6 +3,7 @@
 *.o
 *.obj
 *.out
+*.bat
 
 # Ninja build files
 .ninja_deps
