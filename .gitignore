@@ -5,6 +5,11 @@
 *.out
 *.bat
 
+#intermediate python-related files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Ninja build files
 .ninja_deps
 .ninja_log
