@@ -35,7 +35,7 @@ CAN message is in Intel format (Little endian)
 ### cpp:
     Run cpp/ninja
 ### python:
-    Run python/packing_test.py
+    Run python -m pytest -v python/packing_test.py    
 
 ## Example Usages:
 
