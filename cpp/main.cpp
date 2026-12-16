@@ -89,12 +89,13 @@ int main(int argc, char* argv[]){
     }
 
     if(start_bit > 63){
-        cerr << "start bit must not be nagative values: " << start_bit;
+        cerr << "start bit must not be over 63 (63 is the last bit location): " << start_bit << endl;
         return 1;
     }
 
     if(mode == "pack"){ //  result = subprocess.run([str(EXE_PATH), "pack", str(start_bit), str(length), str(raw_value)]
         string_view str = argv[4];
+
         unsigned long long int value{};
         auto [ptr, ec] = from_chars(str.data(),  str.data() + str.size(), value);
         if ((ec == errc() && ptr == str.data() + str.size()) == false){

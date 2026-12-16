@@ -30,10 +30,21 @@ std::array<uint8_t, 8> CanBitCodec::uint64ToBytes(const uint64_t val){
     return result;
 }
 
+uint64_t CanBitCodec::getMaskByLength(uint8_t len){
+    uint64_t mask{0};
+    if(len == 64){
+        mask = ~0ULL;
+    }
+    else{
+        mask = (1ULL << len) - 1;
+    }
+    return mask;
+}
+
 //input: raw_data with the specified start bit and length and store the value onto frame's data
 void CanBitCodec::packSignal(CanFrame& frame, uint8_t start_bit, uint8_t length, uint64_t raw_value){
     
-    uint64_t mask = (1ULL << length)-1;
+    uint64_t mask = getMaskByLength(length);
     uint64_t frameData = bytesToUint64(frame.data);
 
     raw_value = (raw_value & mask) << start_bit;
@@ -45,7 +56,7 @@ void CanBitCodec::packSignal(CanFrame& frame, uint8_t start_bit, uint8_t length,
 uint64_t CanBitCodec::unpackSignal(const CanFrame& frame, uint8_t start_bit, uint8_t length){
     
     uint64_t frameData = bytesToUint64(frame.data);
-    uint64_t mask = (1ULL << length) - 1;
+    uint64_t mask = getMaskByLength(length);
 
     return (frameData >> start_bit) & mask;
 }

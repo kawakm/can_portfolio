@@ -13,6 +13,7 @@ class CanBitCodec{
     public:
     static uint64_t bytesToUint64(const std::array<uint8_t, 8>& data);
     static std::array<uint8_t, 8> uint64ToBytes(const uint64_t val);
+    static uint64_t getMaskByLength(uint8_t len);
     
     //input: raw_data with the specified start bit and length and store the value
     // onto frame
