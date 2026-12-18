@@ -8,6 +8,8 @@
 #include <string_view>
 #include <charconv>
 
+const int ARGC_EXPECTED = 6;
+
 using namespace std;
 
 static void printPayloadHex(CanFrame& cf){
@@ -46,7 +48,7 @@ static array<uint8_t, 8> parseHexPayload(const string& hex_str){
 
 int main(int argc, char* argv[]){
 
-    CanFrame canFrame{id:0x200};
+    CanFrame canFrame{id:0x000};
     
     uint64_t start_bit = 0;
     uint64_t length = 100;
@@ -69,11 +71,11 @@ int main(int argc, char* argv[]){
         printPayloadBin(cf);
 
         return 0;
-    } else if(argc != 5){
+    } else if(argc != ARGC_EXPECTED){
        cerr << "Insufficient args. Expected: can_codec.exe {pack|unpack} start_bit bit_length {raw_value(packing)|hex_payload(unpacking)}";
        return 1;
     }
-
+                    
     string mode = argv[1];
     try{
         start_bit = stoull(argv[2]);
@@ -83,8 +85,15 @@ int main(int argc, char* argv[]){
         return 1;
     }
     
-    if(length == 0 || start_bit + length > 64){
+    /* Validate length and start bit */
+    if((length == 0) || 
+       (start_bit + length > 64))
+    {
         cerr << "Length out of range" << endl;
+        return 1;
+    }
+    if(length == 64 && start_bit != 0){
+        cerr << "Data to be stored out of range" << endl;
         return 1;
     }
 
@@ -93,6 +102,8 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
+    /* mode operations */
+    // Todo: validate argv5 is string of hex num
     if(mode == "pack"){ //  result = subprocess.run([str(EXE_PATH), "pack", str(start_bit), str(length), str(raw_value)]
         string_view str = argv[4];
 
@@ -108,6 +119,16 @@ int main(int argc, char* argv[]){
             cerr << "Unexpected raw value: " << e.what() << endl;
             return 1;
         }
+
+        //Validate argv[5] here. try catch then return cerr as argv[4]
+        {
+
+        }
+
+        //update canframe that is received from python.
+        string orig_hex_str_payload = argv[5]; //need to validate it.
+        canFrame.data = parseHexPayload(orig_hex_str_payload);
+
         CanBitCodec::packSignal(canFrame, start_bit, length, raw);
         printPayloadHex(canFrame);
     }

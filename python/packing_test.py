@@ -15,12 +15,12 @@ def run_codec(args: list[str], check_arg: bool):
         text=True,
         check=check_arg)
 
-def pack_signal(start_bit: int, length: int, raw_value: int) -> str:
-    result = run_codec(["pack", str(start_bit), str(length), str(raw_value)], True)
+def pack_signal(start_bit: int, length: int, raw_value: int, payload: str) -> str:
+    result = run_codec(["pack", str(start_bit), str(length), str(raw_value), payload], True)
     return result.stdout.strip()
 
 def unpack_signal(start_bit: int, length: int, hex_payload: str) -> int:
-    result = result = run_codec(["unpack", str(start_bit), str(length), hex_payload], True)
+    result = run_codec(["unpack", str(start_bit), str(length), hex_payload, ""], True)
     return int(result.stdout.strip())
 
 @pytest.mark.parametrize(
@@ -38,7 +38,8 @@ def unpack_signal(start_bit: int, length: int, hex_payload: str) -> int:
 )
 
 def test_boundary_check(start_bit: int, length: int, raw_value: int):
-    str_hex = pack_signal(start_bit, length, raw_value)
+    payload = "0000000000000000"
+    str_hex = pack_signal(start_bit, length, raw_value, payload)
     unpacked_value = unpack_signal(start_bit, length, str_hex)
     print("str hex: " + str_hex)
     print("unpacked value: " + str(unpacked_value))
@@ -66,6 +67,41 @@ def test_error_check(invalid_args: list[str]) -> None:
         f"Expected non-zero exit code for {invalid_args}, "
         f"got {result.returncode}. stderr={result.stderr!r}"
     )
+
+# @pytest.mark.parametrize(
+#     "can_signal_data",
+#     [
+#         (0, 8, 1),
+#         (7, 10, 1),
+#         (17, 7, 1),
+#         (54, 10, 1)
+#     ]
+# )
+
+def test_multiple_signals_packing_check() -> None:
+    '''TODO: pack signals and maintain the can message data.
+        unpack signals and validate () how to handle hexval??
+
+    '''
+    #pack multiple signals
+    can_signals = [
+        (0, 8, 2),
+        (8, 10, 1),
+        (18, 6, 1),
+        (54, 10, 1)
+    ]
+    #unpack multiple signals then validate the unpacked one is same as the packed one.
+    result = "0000000000000000"
+    for c in can_signals:
+        # print("packing param: ", c[0], c[1], c[2], result)
+        result = pack_signal(c[0], c[1], c[2], result) #return val is in hex
+        # print("returned result: ", result)
+
+    for c in can_signals:
+        print("Unpacking param: start", c[0], "len", c[1], "expected", c[2], result)
+        unpacked_val = unpack_signal(c[0], c[1], result)
+        print(unpacked_val)
+        assert unpacked_val == c[2]
 
 # if __name__ == "__main__":
 #     boundary_check()
