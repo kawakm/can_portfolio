@@ -1,0 +1,30 @@
+name: CanBitCodec CI
+
+on:
+    push:
+        branches: ['main']
+    pull_request:
+        branches: ['main']
+    
+jobs:
+    build-and-test:
+        runs-on: windows-latest
+
+        steps:
+            - name: Checkout repository
+            uses: actions/checkout@v4
+
+            -name: Setup Python
+            uses: actions/setup-pyton@v5
+            with:
+                python-version: "3.12"
+
+            -name: Install pytest
+            run: python -m pip install --upgrade pip pytest
+
+            -name: Build C++ with
+            working-directory: cpp
+            run: ninja
+
+            -name: Run pytest
+            run: python -m pytest -v --tb=short
